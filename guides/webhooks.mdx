@@ -1,7 +1,7 @@
 ---
-title: "Webhookの設定 — リアルタイムイベント通知"
+title: "Webhookの設定 — イベント通知の登録・署名検証・ベストプラクティス"
 sidebarTitle: "Webhook"
-description: "Webhookを使ってリソースの変更やイベント発生をリアルタイムで受信する方法と、署名検証の実装例を解説します。"
+description: "POST /v1/webhooks でWebhookを登録し、resource.created などのイベントをリアルタイムで受信する方法を解説します。HMAC-SHA256署名検証のPython・JavaScriptサンプルコードも掲載しています。"
 ---
 
 Webhookを使用すると、リソースの作成・更新・削除などのイベントが発生した際に、指定したURLへHTTP POSTリクエストとしてリアルタイム通知を受け取ることができます。ポーリングによる定期的なデータ取得が不要になるため、システムの応答性を高めながらAPIリクエスト数を削減できます。

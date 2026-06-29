@@ -1,7 +1,7 @@
 ---
-title: "APIの概要 — アーキテクチャと基本設計"
+title: "REST API概要 — ベースURL・バージョン・形式"
 sidebarTitle: "概要"
-description: "REST APIの基本的なアーキテクチャ、ベースURL、バージョニング、レスポンス形式について説明します。"
+description: "APIの基本構成を解説します。ベースURL、バージョンポリシー、JSON通信仕様、HTTPS要件を説明します。"
 ---
 
 このAPIはRESTアーキテクチャに基づいて設計されており、すべてのリソースはHTTPS経由でアクセスできます。リクエストとレスポンスはすべてJSON形式であり、標準的なHTTPメソッドとステータスコードを使用しています。本ドキュメントでは、APIの基本的な構造と設計方針を説明します。
@@ -10,7 +10,7 @@ description: "REST APIの基本的なアーキテクチャ、ベースURL、バ�
 
 すべてのAPIリクエストは、以下のベースURLに対して送信してください。
 
-```
+```text
 https://api.example.com/v1
 ```
 

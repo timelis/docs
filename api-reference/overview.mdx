@@ -1,12 +1,12 @@
 ---
-title: "API リファレンス概要 — エンドポイント一覧"
+title: "REST API リファレンス — エンドポイント概要"
 sidebarTitle: "概要"
-description: "REST APIの全エンドポイント一覧、ベースURL、共通パラメータ、レスポンス形式をまとめたリファレンスです。"
+description: "REST API のエンドポイント一覧、ベース URL、共通ヘッダー、標準レスポンスおよびエラー形式のリファレンスです。"
 ---
 
 このリファレンスでは、REST API が提供するすべてのエンドポイントの仕様をまとめています。各エンドポイントへのリクエスト方法、共通のリクエストヘッダー、クエリパラメータ、およびレスポンス形式を確認することで、スムーズなインテグレーションを実現できます。すべてのリクエストは HTTPS 経由で送信し、レスポンスは JSON 形式で返されます。
 
-## ベースURL
+## ベース URL
 
 すべての API リクエストは、以下のベース URL に対して行います。
 
@@ -31,6 +31,9 @@ https://api.example.com/v1
   <Card title="ユーザー" icon="user" href="/api-reference/endpoints/users">
     現在認証中の API ユーザー情報を取得するエンドポイントです。
   </Card>
+  <Card title="Webhook" icon="webhook" href="/guides/webhooks">
+    イベント通知を受け取るための Webhook エンドポイント（POST /v1/webhooks）の登録手順です。
+  </Card>
 </CardGroup>
 
 ## 共通リクエストヘッダー
@@ -54,6 +57,77 @@ https://api.example.com/v1
 | `sort` | string | ソートの基準とするフィールド名を指定します。使用可能な値はエンドポイントごとに異なります。 |
 | `order` | string | ソート順を `asc`（昇順）または `desc`（降順）で指定します。デフォルトは `desc` です。 |
 
+## 標準レスポンス形式
+
+すべての成功レスポンスは以下の共通エンベロープ形式で返されます。
+
+```json
+{
+  "data": { },
+  "meta": {
+    "request_id": "req_abc123",
+    "timestamp": "2024-01-15T09:00:00Z"
+  }
+}
+```
+
+<ResponseField name="data" type="object | array">
+  エンドポイントごとのレスポンスデータです。一覧取得エンドポイントでは配列、単一リソース取得・作成・更新エンドポイントではオブジェクトが返されます。
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  すべてのレスポンスに共通するメタ情報です。
+
+  <Expandable title="meta のプロパティ">
+    <ResponseField name="request_id" type="string">
+      このリクエストに割り当てられた一意な識別子です。サポートへの問い合わせ時の参照番号として使用してください。
+    </ResponseField>
+
+    <ResponseField name="timestamp" type="string">
+      レスポンスが生成された日時です。ISO 8601 形式（UTC）で返されます。
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## エラーレスポンス形式
+
+リクエストが失敗した場合、API は以下のエンベロープ形式でエラーを返します。
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "エラーの説明メッセージ",
+    "details": []
+  },
+  "meta": {
+    "request_id": "req_err123"
+  }
+}
+```
+
+<ResponseField name="error" type="object">
+  エラーの詳細情報です。
+
+  <Expandable title="error のプロパティ">
+    <ResponseField name="code" type="string">
+      エラーの種類を示す機械可読コードです。例: `UNAUTHORIZED`、`NOT_FOUND`、`VALIDATION_ERROR`
+    </ResponseField>
+
+    <ResponseField name="message" type="string">
+      エラーの内容を説明する人間可読なメッセージです。
+    </ResponseField>
+
+    <ResponseField name="details" type="array">
+      バリデーションエラーなど、複数の詳細情報が含まれる場合の配列です。エラーの種類によっては空配列が返されます。
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  エラーレスポンスのメタ情報です。`request_id` にはこのリクエストの一意な識別子が含まれます。
+</ResponseField>
+
 <Tip>
-  API キーの取得方法や認証の詳細については、[認証ガイド](/authentication)を参照してください。
+  API キーの取得方法や認証の詳細については、[認証ガイド](/api-reference/authentication)を参照してください。
 </Tip>

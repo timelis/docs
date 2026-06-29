@@ -1,7 +1,7 @@
 ---
-title: "API認証リファレンス — Bearer Token仕様"
+title: "API 認証 — Bearer トークンによる認証仕様"
 sidebarTitle: "認証"
-description: "APIキーをBearer Tokenとして使用する認証仕様の詳細と、認証エラーのレスポンス例を説明します。"
+description: "API キーを Bearer トークンとして使用する認証方法と、認証エラーのレスポンス形式を詳しく解説します。"
 ---
 
 この API はすべてのリクエストに対して認証を必要とします。認証には HTTP の `Authorization` ヘッダーを使用し、取得した API キーを Bearer トークン形式で渡します。API キーはアカウントダッシュボードで発行・管理でき、キーごとにアクセス権限を設定することも可能です。
@@ -15,7 +15,7 @@ Authorization: Bearer {YOUR_API_KEY}
 ```
 
 <ParamField header="Authorization" type="string" required>
-  `Bearer {YOUR_API_KEY}` — APIキーをBearerトークンとして指定します。API キーはダッシュボードで確認できます。
+  `Bearer {YOUR_API_KEY}` — API キーを Bearer トークンとして指定します。API キーはダッシュボードで確認できます。
 </ParamField>
 
 以下は `curl` を使った認証付きリクエストの例です。
@@ -54,7 +54,7 @@ console.log(data);
 
 ## 認証エラーレスポンス
 
-認証に失敗した場合、API は以下のいずれかのエラーレスポンスを返します。
+認証に失敗した場合、API は以下のいずれかのエラーレスポンスを返します。エラーレスポンスはすべて標準エンベロープ形式で返され、`meta.request_id` フィールドにはリクエストの識別子が含まれます。
 
 ### 401 Unauthorized
 
@@ -65,7 +65,10 @@ console.log(data);
   "error": {
     "code": "UNAUTHORIZED",
     "message": "有効な API キーが指定されていません。Authorization ヘッダーを確認してください。",
-    "status": 401
+    "details": []
+  },
+  "meta": {
+    "request_id": "req_err123"
   }
 }
 ```
@@ -79,7 +82,10 @@ API キーは有効ですが、リクエストされたリソースへのアク�
   "error": {
     "code": "FORBIDDEN",
     "message": "このリソースにアクセスする権限がありません。API キーの権限設定を確認してください。",
-    "status": 403
+    "details": []
+  },
+  "meta": {
+    "request_id": "req_err456"
   }
 }
 ```
@@ -88,6 +94,6 @@ API キーは有効ですが、リクエストされたリソースへのアク�
   API キーはソースコードや公開リポジトリに直接含めないでください。環境変数や秘密管理サービスを使用して安全に管理してください。
 </Warning>
 
-## APIキーの管理
+## API キーの管理
 
 API キーの発行・ローテーション・削除の手順については、[認証ガイド](/authentication)を参照してください。ガイドでは複数キーの運用方法や、権限スコープの設定方法についても解説しています。

@@ -1,7 +1,7 @@
 ---
-title: "イベント API — アクティビティログ取得エンドポイント"
+title: "イベント API — 操作ログ取得エンドポイント"
 sidebarTitle: "イベント"
-description: "GET /v1/events — APIの操作ログ・アクティビティイベントを取得するエンドポイントの仕様とフィルタリング方法です。"
+description: "GET /v1/events で API 操作ログを取得するエンドポイントの仕様、フィルタパラメータ、レスポンス例を解説します。"
 ---
 
 イベント API は、あなたのアカウント上で発生したすべての API 操作の監査ログ（アクティビティイベント）を提供します。リソースの作成・更新・削除といった各操作は、実行したユーザー情報や日時とともにイベントレコードとして記録されます。イベントタイプや対象リソース ID、日時範囲でフィルタリングすることで、特定の操作履歴を効率よく追跡できます。
@@ -38,7 +38,7 @@ description: "GET /v1/events — APIの操作ログ・アクティビティイ�
 
 <CodeGroup>
 ```bash cURL
-curl -X GET "https://api.example.com/v1/events?type=resource.created&from=2024-01-01T00:00:00Z" \
+curl -X GET "https://api.example.com/v1/events?type=resource.created&from=2024-01-01T00:00:00Z&page=1&per_page=20" \
   -H "Authorization: Bearer $API_KEY"
 ```
 
@@ -88,14 +88,21 @@ console.log(data);
       "occurred_at": "2024-01-15T09:00:00Z"
     }
   ],
-  "meta": { "total": 120, "page": 1, "per_page": 20, "total_pages": 6 }
+  "meta": {
+    "request_id": "req_abc123",
+    "timestamp": "2024-01-15T09:00:00Z",
+    "total": 120,
+    "page": 1,
+    "per_page": 20,
+    "total_pages": 6
+  }
 }
 ```
 
 <ResponseField name="data" type="array">
   イベントオブジェクトの配列です。
 
-  <Expandable title="data[].プロパティ">
+  <Expandable title="data[] のプロパティ">
     <ResponseField name="id" type="string">
       イベントの一意な識別子です。`evt_` プレフィックスで始まります。
     </ResponseField>
@@ -133,7 +140,33 @@ console.log(data);
 </ResponseField>
 
 <ResponseField name="meta" type="object">
-  ページネーションに関するメタ情報です。`total`（総件数）、`page`（現在ページ）、`per_page`（1ページの件数）、`total_pages`（総ページ数）を含みます。
+  レスポンスのメタ情報とページネーション情報です。
+
+  <Expandable title="meta のプロパティ">
+    <ResponseField name="request_id" type="string">
+      このリクエストに割り当てられた一意な識別子です。サポートへの問い合わせ時の参照番号として使用してください。
+    </ResponseField>
+
+    <ResponseField name="timestamp" type="string">
+      レスポンスが生成された日時です。ISO 8601 形式（UTC）で返されます。
+    </ResponseField>
+
+    <ResponseField name="total" type="integer">
+      フィルタ条件に一致するイベントの総件数です。
+    </ResponseField>
+
+    <ResponseField name="page" type="integer">
+      現在のページ番号です。
+    </ResponseField>
+
+    <ResponseField name="per_page" type="integer">
+      1 ページあたりの件数です。
+    </ResponseField>
+
+    <ResponseField name="total_pages" type="integer">
+      総ページ数です。
+    </ResponseField>
+  </Expandable>
 </ResponseField>
 
 <Tip>
