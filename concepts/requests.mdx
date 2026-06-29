@@ -1,0 +1,87 @@
+---
+title: "APIリクエストの構成 — ヘッダーとパラメータ"
+sidebarTitle: "リクエスト"
+description: "APIリクエストに必要なヘッダー、クエリパラメータ、リクエストボディの書き方と注意点を解説します。"
+---
+
+APIを呼び出す際は、適切なHTTPヘッダーを設定し、エンドポイントに応じたパラメータを正しく指定する必要があります。本ページでは、リクエストの構成要素であるヘッダー、クエリパラメータ、リクエストボディの書き方と注意事項を説明します。
+
+## 必須ヘッダー
+
+すべてのAPIリクエストには、認証情報を含むヘッダーが必要です。以下の表に必須・推奨ヘッダーをまとめます。
+
+| ヘッダー | 必須 | 値 | 説明 |
+|---|---|---|---|
+| `Authorization` | 必須 | `Bearer {API_KEY}` | APIキーによる認証 |
+| `Content-Type` | POST/PUT時は必須 | `application/json` | リクエストボディの形式 |
+| `Accept` | 推奨 | `application/json` | レスポンスとして受け入れる形式 |
+
+`{API_KEY}` の部分は、ダッシュボードで発行した実際のAPIキーに置き換えてください。
+
+<Note>
+APIキーは第三者に公開しないよう注意してください。環境変数やシークレット管理サービスを使って安全に管理することを推奨します。
+</Note>
+
+## クエリパラメータ
+
+リソースの一覧を取得する `GET` リクエストでは、以下の共通クエリパラメータを使用してデータのページネーションや並び替えを制御できます。
+
+| パラメータ | 型 | デフォルト値 | 説明 |
+|---|---|---|---|
+| `page` | integer | `1` | 取得するページ番号 |
+| `per_page` | integer | `20` | 1ページあたりの件数（最大100） |
+| `sort` | string | `created_at` | 並び替えの基準フィールド名 |
+| `order` | string | `desc` | 並び順（`asc` または `desc`） |
+| `filter` | string | — | フィルタ条件（各エンドポイントの仕様を参照） |
+
+複数のクエリパラメータを指定する場合は、`&` で連結してください。
+
+```
+GET /v1/resources?page=2&per_page=50&sort=name&order=asc
+```
+
+## リクエストボディ
+
+`POST` および `PUT` リクエストでは、JSON形式のリクエストボディでデータを送信します。ボディの内容はエンドポイントごとに異なりますが、一般的な形式は以下の通りです。
+
+```json
+{
+  "name": "サンプルリソース",
+  "description": "これはサンプルです",
+  "status": "active"
+}
+```
+
+リクエストボディを送信する際は、`Content-Type: application/json` ヘッダーが必ず設定されていることを確認してください。
+
+<Note>
+リクエストボディの最大サイズは **10MB** です。これを超えるリクエストは `413 Payload Too Large` エラーとして拒否されます。
+</Note>
+
+## リクエスト例
+
+以下に、`curl` を使った完全なリクエスト例を示します。ヘッダーとリクエストボディの両方を含んでいます。
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.example.com/v1/resources \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "name": "サンプルリソース",
+    "description": "これはサンプルです",
+    "status": "active"
+  }'
+```
+
+```bash GETリクエスト例
+curl -X GET "https://api.example.com/v1/resources?page=1&per_page=20" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json"
+```
+
+</CodeGroup>
+
+`YOUR_API_KEY` をご自身のAPIキーに置き換えてから実行してください。

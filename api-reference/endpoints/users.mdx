@@ -1,0 +1,92 @@
+---
+title: "ユーザー API — 認証ユーザー情報の取得"
+sidebarTitle: "ユーザー"
+description: "GET /v1/users/me — 現在認証中のAPIユーザー情報を取得するエンドポイントの仕様と使い方です。"
+---
+
+ユーザー API では、現在のリクエストで使用している API キーに紐づくユーザーアカウントの情報を取得できます。レスポンスにはメールアドレス・名前・プラン・発行済み API キー数などが含まれており、アプリケーションの設定画面やデバッグ用途でも活用できます。追加のパラメータは不要で、認証済みのリクエストを送信するだけで利用できます。
+
+---
+
+## GET /v1/users/me — 現在のユーザー情報
+
+現在認証中のユーザー情報を取得します。このエンドポイントはクエリパラメータやリクエストボディを必要としません。
+
+<CodeGroup>
+```bash cURL
+curl -X GET https://api.example.com/v1/users/me \
+  -H "Authorization: Bearer $API_KEY"
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.example.com/v1/users/me",
+    headers={"Authorization": f"Bearer {api_key}"},
+)
+print(response.json())
+```
+
+```javascript JavaScript
+const response = await fetch("https://api.example.com/v1/users/me", {
+  headers: { "Authorization": `Bearer ${apiKey}` },
+});
+const data = await response.json();
+console.log(data);
+```
+</CodeGroup>
+
+**レスポンス例 — 200 OK**
+
+```json
+{
+  "data": {
+    "id": "user_001",
+    "email": "you@example.com",
+    "name": "山田 太郎",
+    "plan": "pro",
+    "created_at": "2023-06-01T00:00:00Z",
+    "api_keys_count": 2
+  },
+  "meta": { "request_id": "req_abc123" }
+}
+```
+
+<ResponseField name="data" type="object">
+  認証中のユーザー情報オブジェクトです。
+
+  <Expandable title="data のプロパティ">
+    <ResponseField name="id" type="string">
+      ユーザーの一意な識別子です。`user_` プレフィックスで始まります。
+    </ResponseField>
+
+    <ResponseField name="email" type="string">
+      ユーザーのメールアドレスです。
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      ユーザーの表示名です。
+    </ResponseField>
+
+    <ResponseField name="plan" type="string">
+      ユーザーが現在契約しているプランです。例: `free`、`pro`、`enterprise`
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      アカウントが作成された日時です。ISO 8601 形式（UTC）で返されます。
+    </ResponseField>
+
+    <ResponseField name="api_keys_count" type="integer">
+      このアカウントで発行済みの API キーの数です。
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  レスポンスのメタ情報です。`request_id` にはこのリクエストの一意な識別子が含まれており、サポート問い合わせ時の参照番号として使用できます。
+</ResponseField>
+
+<Tip>
+  このエンドポイントは API キーの動作確認にも使用できます。`200 OK` が返れば認証は正常に機能しています。インテグレーションの初期設定時には、まずこのエンドポイントへのリクエストを試してみることを推奨します。
+</Tip>

@@ -1,0 +1,66 @@
+---
+title: "レート制限 — APIの利用制限と対処方法"
+sidebarTitle: "レート制限"
+description: "APIのレート制限の仕組み、制限値の確認方法、429エラー時のリトライ実装パターンを説明します。"
+---
+
+APIの安定した運用を維持するため、すべてのAPIキーにはリクエスト数の上限（レート制限）が設けられています。制限を超えるリクエストを送信すると `429 Too Many Requests` エラーが返されます。レスポンスヘッダーに含まれる制限情報を確認しながらリクエストを制御することで、エラーを未然に防ぐことができます。
+
+## 制限値
+
+ご利用のプランによってレート制限の上限値が異なります。エンタープライズプランでは、要件に応じたカスタム制限値の設定が可能です。
+
+| プラン | リクエスト上限 |
+|---|---|
+| Free | 1,000 リクエスト / 時間 |
+| Pro | 10,000 リクエスト / 時間 |
+| Enterprise | カスタム |
+
+## レスポンスヘッダー
+
+APIのすべてのレスポンスには、現在のレート制限状況を示す以下のヘッダーが含まれます。これらを参照してリクエストの頻度を動的に調整してください。
+
+| ヘッダー | 説明 |
+|---|---|
+| `X-RateLimit-Limit` | 現在のプランにおける1時間あたりのリクエスト上限値 |
+| `X-RateLimit-Remaining` | 現在のウィンドウ内で残っているリクエスト可能数 |
+| `X-RateLimit-Reset` | レート制限がリセットされる時刻（Unix タイムスタンプ） |
+
+## 429エラーのハンドリング
+
+レート制限を超えた場合、APIは `429 Too Many Requests` を返します。レスポンスには `Retry-After` ヘッダーが含まれており、次のリクエストを送信するまでに待機すべき秒数が示されます。
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 30
+X-RateLimit-Limit: 1000
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1705312800
+```
+
+<Warning>
+  短時間に大量のリクエストを一気に送信するバースト的なアクセスパターンは、`X-RateLimit-Remaining` に余裕があっても 429 エラーを引き起こす場合があります。リクエストは一定間隔に分散して送信することを推奨します。
+</Warning>
+
+## エクスポネンシャルバックオフの実装
+
+429 エラーが発生した際は、待機時間を指数的に増やしながらリトライするエクスポネンシャルバックオフを実装することを推奨します。以下の例では、`Retry-After` ヘッダーの値を優先しつつ、ヘッダーがない場合はバックオフ計算値を使用します。
+
+```python Python
+import time
+import requests
+
+def request_with_retry(url, headers, max_retries=5):
+    for attempt in range(max_retries):
+        response = requests.get(url, headers=headers)
+        if response.status_code == 429:
+            retry_after = int(response.headers.get("Retry-After", 2 ** attempt))
+            time.sleep(retry_after)
+            continue
+        return response
+    raise Exception("最大リトライ回数を超えました")
+```
+
+<Tip>
+  APIへのリクエスト回数を減らす最も効果的な方法はキャッシュの活用です。頻繁に参照するがほとんど変化しないデータ（例: プラン情報、設定値）はローカルにキャッシュし、TTL（有効期限）を設定して定期的に更新するパターンを取り入れてください。
+</Tip>

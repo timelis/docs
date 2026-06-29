@@ -1,0 +1,91 @@
+---
+title: "ページネーション — 大量データの取得方法"
+sidebarTitle: "ページネーション"
+description: "APIからリスト形式のデータを効率よく取得するページネーションの使い方、パラメータ、実装例を解説します。"
+---
+
+このAPIは、リスト形式のリソースを取得する際にオフセットベースのページネーションをサポートしています。`page` と `per_page` パラメータを組み合わせることで、大量のデータを分割して順次取得できます。カーソルベースのページネーションとは異なり、オフセット方式では任意のページへ直接ジャンプすることも可能です。レスポンスに含まれるメタ情報を活用することで、全ページを効率よくループ処理できます。
+
+## クエリパラメータ
+
+リスト系エンドポイントでは、以下のクエリパラメータを使用してデータの取得範囲と並び順を制御します。
+
+| パラメータ | 型 | デフォルト値 | 説明 |
+|---|---|---|---|
+| `page` | integer | `1` | 取得するページ番号。1以上の整数を指定します。 |
+| `per_page` | integer | `20` | 1ページあたりの取得件数。最大値は `100` です。 |
+| `sort` | string | — | ソートに使用するフィールド名を指定します（例: `created_at`、`name`）。 |
+| `order` | string | `asc` | ソート順を指定します。昇順の場合は `asc`、降順の場合は `desc` を使用します。 |
+
+## レスポンスのメタ情報
+
+ページネーションが適用されたレスポンスには、`meta` オブジェクトが含まれます。このオブジェクトを参照することで、全体のデータ件数や現在の取得位置を把握できます。
+
+```json
+{
+  "data": [...],
+  "meta": {
+    "total": 243,
+    "page": 2,
+    "per_page": 20,
+    "total_pages": 13
+  }
+}
+```
+
+| フィールド | 型 | 説明 |
+|---|---|---|
+| `total` | integer | リソースの総件数 |
+| `page` | integer | 現在のページ番号 |
+| `per_page` | integer | 1ページあたりの件数 |
+| `total_pages` | integer | 全ページ数 |
+
+## 実装例
+
+`meta.total_pages` を使って全ページをループ処理し、すべてのリソースを取得する実装例を以下に示します。
+
+<CodeGroup>
+
+```python Python
+import requests
+
+def get_all_resources(api_key):
+    results = []
+    page = 1
+    while True:
+        response = requests.get(
+            "https://api.example.com/v1/resources",
+            headers={"Authorization": f"Bearer {api_key}"},
+            params={"page": page, "per_page": 100}
+        )
+        data = response.json()
+        results.extend(data["data"])
+        if page >= data["meta"]["total_pages"]:
+            break
+        page += 1
+    return results
+```
+
+```javascript JavaScript
+async function getAllResources(apiKey) {
+  const results = [];
+  let page = 1;
+  while (true) {
+    const res = await fetch(
+      `https://api.example.com/v1/resources?page=${page}&per_page=100`,
+      { headers: { 'Authorization': `Bearer ${apiKey}` } }
+    );
+    const data = await res.json();
+    results.push(...data.data);
+    if (page >= data.meta.total_pages) break;
+    page++;
+  }
+  return results;
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  全件取得が必要な場合は、`per_page=100`（最大値）を指定することでリクエスト回数を最小限に抑えられます。たとえば1,000件のデータであれば、`per_page=20` では50回のリクエストが必要ですが、`per_page=100` なら10回で完了します。
+</Tip>

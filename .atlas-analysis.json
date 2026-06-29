@@ -1,0 +1,91 @@
+{
+  "projectType": "api-service",
+  "projectName": "API ドキュメント",
+  "projectDescription": "開発者向けの REST API リファレンスおよびインテグレーションガイド。",
+  "theme": "luma",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "ガイド",
+        "groups": [
+          {
+            "group": "はじめに",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "コアコンセプト",
+            "pages": [
+              "concepts/overview",
+              "concepts/requests",
+              "concepts/responses",
+              "concepts/errors"
+            ]
+          },
+          {
+            "group": "ガイド",
+            "pages": [
+              "guides/pagination",
+              "guides/rate-limits",
+              "guides/webhooks",
+              "guides/sdks"
+            ]
+          },
+          {
+            "group": "サポート",
+            "pages": [
+              "support/faq",
+              "support/changelog"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API リファレンス",
+        "groups": [
+          {
+            "group": "概要",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/authentication"
+            ]
+          },
+          {
+            "group": "エンドポイント",
+            "pages": [
+              "api-reference/endpoints/resources",
+              "api-reference/endpoints/search",
+              "api-reference/endpoints/events",
+              "api-reference/endpoints/users"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "REST API with JSON responses",
+    "APIキー認証",
+    "ページネーション",
+    "レート制限",
+    "Webhookサポート",
+    "クライアントSDK"
+  ],
+  "publicApiSurface": [
+    "GET /v1/resources",
+    "POST /v1/resources",
+    "GET /v1/resources/{id}",
+    "PUT /v1/resources/{id}",
+    "DELETE /v1/resources/{id}",
+    "GET /v1/search",
+    "GET /v1/events",
+    "GET /v1/users/me",
+    "POST /v1/webhooks"
+  ]
+}

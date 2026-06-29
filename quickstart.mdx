@@ -1,47 +1,102 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "クイックスタート — 5分でAPIを使い始める"
+sidebarTitle: "クイックスタート"
+description: "APIキーを取得して最初のリクエストを送るまでの手順を、curlとコード例を使ってわかりやすく解説します。"
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+このガイドでは、APIキーの取得から最初のリクエストの送信まで、最短5分で完了できるようにステップごとに解説します。すでにアカウントをお持ちの方はステップ2から始めてください。すべての手順を終えると、実際にAPIレスポンスを受け取る体験ができます。
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+## 前提条件
 
-## Prerequisites
+先に進む前に、以下の準備が整っていることを確認してください。
 
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+- **アカウント登録済み** — [ダッシュボード](https://dashboard.example.com)にアクセスできること
+- **APIキー取得済み** — ダッシュボードの「設定 > APIキー」からキーを発行していること
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="アカウントを作成する">
+    まず、[ダッシュボード](https://dashboard.example.com/signup)にアクセスしてアカウントを作成してください。メールアドレスとパスワードを入力して登録を完了させてください。
+
+    登録後、ダッシュボードにログインし、右上のメニューから **「設定」** を開いてください。次に **「APIキー」** タブを選択し、**「新しいキーを生成」** ボタンをクリックしてAPIキーを発行してください。
+
+    <Info>
+      APIキーは生成直後にのみ全体を確認できます。必ず安全な場所にコピーして保存してください。
+    </Info>
+  </Step>
+
+  <Step title="APIキーを設定する">
+    取得したAPIキーを環境変数として設定することを推奨します。コード内にキーを直接記述するのは避けてください。
+
+    ターミナルで以下のコマンドを実行してください。
 
     ```bash
-    npm install your-package
+    export API_KEY=your_api_key_here
+    ```
+
+    永続的に設定したい場合は、シェルの設定ファイル（`~/.bashrc` や `~/.zshrc`）に上記の行を追加してください。
+
+    ```bash
+    echo 'export API_KEY=your_api_key_here' >> ~/.zshrc
+    source ~/.zshrc
+    ```
+
+    設定が正しく反映されているか、以下のコマンドで確認してください。
+
+    ```bash
+    echo $API_KEY
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="最初のリクエストを送る">
+    環境変数が設定できたら、実際にAPIにリクエストを送ってみましょう。以下のcurlコマンドを実行してください。
 
     ```bash
-    your-cli init
+    curl -X GET https://api.example.com/v1/resources \
+      -H "Authorization: Bearer $API_KEY" \
+      -H "Content-Type: application/json"
     ```
+
+    リクエストが成功すると、以下のようなJSONレスポンスが返ってきます。
+
+    ```json
+    {
+      "data": [
+        {
+          "id": "res_01HXYZ123456",
+          "name": "サンプルリソース",
+          "created_at": "2024-06-01T09:00:00Z"
+        },
+        {
+          "id": "res_01HXYZ789012",
+          "name": "テストリソース",
+          "created_at": "2024-06-02T12:30:00Z"
+        }
+      ],
+      "meta": {
+        "total": 2,
+        "page": 1,
+        "per_page": 20
+      }
+    }
+    ```
+
+    `data` 配列の各オブジェクトには、リソースの一意な識別子（`id`）、名前（`name`）、作成日時（`created_at`）が含まれています。
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
-    ```
+  <Step title="次のステップ">
+    最初のリクエストが成功したら、次は以下のドキュメントを参照してAPIの理解を深めてください。
+
+    <CardGroup cols={2}>
+      <Card title="認証" icon="key" href="/authentication">
+        APIキーの安全な管理方法やセキュリティのベストプラクティスを確認してください。
+      </Card>
+      <Card title="API リファレンス" icon="code" href="/api-reference/overview">
+        利用可能なすべてのエンドポイントのパラメータ、リクエスト・レスポンス仕様を確認してください。
+      </Card>
+    </CardGroup>
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+<Note>
+  APIキーはパスワードと同様に機密情報です。GitHubなどのバージョン管理システムにコミットしたり、クライアントサイドのコードに埋め込んだりしないようにしてください。キーが漏洩した場合は、ダッシュボードから即座に無効化して新しいキーを発行してください。
+</Note>

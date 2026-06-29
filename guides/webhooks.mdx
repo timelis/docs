@@ -1,0 +1,106 @@
+---
+title: "Webhookの設定 — リアルタイムイベント通知"
+sidebarTitle: "Webhook"
+description: "Webhookを使ってリソースの変更やイベント発生をリアルタイムで受信する方法と、署名検証の実装例を解説します。"
+---
+
+Webhookを使用すると、リソースの作成・更新・削除などのイベントが発生した際に、指定したURLへHTTP POSTリクエストとしてリアルタイム通知を受け取ることができます。ポーリングによる定期的なデータ取得が不要になるため、システムの応答性を高めながらAPIリクエスト数を削減できます。
+
+## Webhookの登録
+
+`POST /v1/webhooks` エンドポイントに対して通知先URLと購読するイベントの種類を指定してWebhookを登録します。`secret` はペイロードの署名検証に使用するため、推測されにくい十分に長いランダム文字列を設定してください。
+
+```bash
+curl -X POST https://api.example.com/v1/webhooks \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://yourapp.example.com/webhook",
+    "events": ["resource.created", "resource.updated", "resource.deleted"],
+    "secret": "your_webhook_secret"
+  }'
+```
+
+## イベント一覧
+
+購読可能なイベントの種類は以下のとおりです。登録時の `events` 配列に受信したいイベント名を列挙してください。
+
+| イベント名 | 説明 |
+|---|---|
+| `resource.created` | 新しいリソースが作成されたとき |
+| `resource.updated` | リソースの情報が更新されたとき |
+| `resource.deleted` | リソースが削除されたとき |
+| `user.created` | 新しいユーザーが作成されたとき |
+| `payment.completed` | 支払いが正常に完了したとき |
+
+## Webhookペイロードの構造
+
+Webhookが送信するHTTP POSTリクエストのボディは以下のJSON構造を持ちます。`event` フィールドでイベントの種類を識別し、`data` オブジェクトに該当リソースの詳細情報が含まれます。
+
+```json
+{
+  "event": "resource.created",
+  "timestamp": "2024-01-15T09:00:00Z",
+  "data": {
+    "id": "res_abc123",
+    "name": "新しいリソース",
+    "created_at": "2024-01-15T09:00:00Z"
+  }
+}
+```
+
+## 署名の検証
+
+すべてのWebhookリクエストには `X-Webhook-Signature` ヘッダーが付与されており、登録時に設定した `secret` を使ったHMAC-SHA256署名が含まれています。このヘッダーを検証することで、リクエストが正規の送信元からのものであることを確認できます。
+
+<Warning>
+  Webhookの処理を開始する前に必ず署名を検証してください。検証を省略すると、悪意ある第三者が偽のペイロードを送り込むなりすまし攻撃のリスクがあります。
+</Warning>
+
+<CodeGroup>
+
+```python Python
+import hmac
+import hashlib
+
+def verify_webhook(payload_body: bytes, secret: str, signature: str) -> bool:
+    expected = hmac.new(
+        secret.encode(),
+        payload_body,
+        hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, signature)
+```
+
+```javascript JavaScript
+const crypto = require('crypto');
+
+function verifyWebhook(payloadBody, secret, signature) {
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(payloadBody)
+    .digest('hex');
+  return crypto.timingSafeEqual(
+    Buffer.from(expected),
+    Buffer.from(signature)
+  );
+}
+```
+
+</CodeGroup>
+
+## ベストプラクティス
+
+Webhookエンドポイントを実装する際は、以下のベストプラクティスに従って信頼性の高い処理を実現してください。
+
+<Steps>
+  <Step title="即座に200を返す">
+    Webhookを受信したらできる限り速やかに `200 OK` を返してください。処理に時間がかかる場合、APIサーバーはタイムアウトと判断して再送を試みることがあります。重い処理はバックグラウンドキューに委ねてください。
+  </Step>
+  <Step title="非同期で処理する">
+    メッセージキュー（例: Celery、BullMQ）を使ってWebhookの処理を非同期化し、エンドポイントのレスポンスタイムを短く保ってください。これにより、高頻度のイベントが発生した際もシステムへの負荷を分散できます。
+  </Step>
+  <Step title="べき等性を確保する">
+    ネットワーク障害などの理由で同一のWebhookが複数回送信される場合があります。`data.id` などのユニークなキーを使い、同じイベントを重複して処理しないよう実装してください。
+  </Step>
+</Steps>

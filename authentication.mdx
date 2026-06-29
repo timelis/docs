@@ -1,0 +1,133 @@
+---
+title: "APIキー認証 — リクエストの認証方法"
+sidebarTitle: "認証"
+description: "APIキーを使ってリクエストを認証する方法を説明します。キーの取得、ヘッダーへの付与、セキュリティのベストプラクティスを網羅します。"
+---
+
+このAPIは、すべてのリクエストをAPIキーで認証します。APIキーは `Authorization: Bearer` ヘッダーに付与してリクエストを送信してください。キーの取得方法から安全な管理方法まで、このページで認証に関するすべての情報を確認できます。
+
+## APIキーの取得
+
+APIキーはダッシュボードから発行できます。以下の手順でキーを取得してください。
+
+1. [ダッシュボード](https://dashboard.example.com)にログインしてください。
+2. 右上のアカウントメニューから **「設定」** を選択してください。
+3. 左側のナビゲーションから **「APIキー」** タブを開いてください。
+4. **「新しいキーを生成」** ボタンをクリックしてください。
+5. キーの用途がわかるようにラベルを付けて、**「生成」** をクリックしてください。
+6. 表示されたAPIキーをすぐにコピーして、安全な場所に保存してください。
+
+<Info>
+  APIキーはセキュリティ上の理由から、生成直後の一度しか全体を表示できません。この画面を閉じると二度と確認できないため、必ず保存してから次の操作に進んでください。
+</Info>
+
+## リクエストへの付与
+
+すべてのAPIリクエストには、`Authorization` ヘッダーにAPIキーを `Bearer` トークンとして付与する必要があります。以下のコード例を参考にしてください。
+
+<CodeGroup>
+  ```bash curl
+  curl -X GET https://api.example.com/v1/resources \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json"
+  ```
+
+  ```python Python
+  import requests
+
+  headers = {
+      "Authorization": "Bearer YOUR_API_KEY",
+      "Content-Type": "application/json"
+  }
+
+  response = requests.get(
+      "https://api.example.com/v1/resources",
+      headers=headers
+  )
+
+  data = response.json()
+  print(data)
+  ```
+
+  ```javascript JavaScript
+  const response = await fetch('https://api.example.com/v1/resources', {
+    method: 'GET',
+    headers: {
+      'Authorization': 'Bearer YOUR_API_KEY',
+      'Content-Type': 'application/json'
+    }
+  });
+
+  const data = await response.json();
+  console.log(data);
+  ```
+</CodeGroup>
+
+`YOUR_API_KEY` の部分は、ダッシュボードで取得した実際のAPIキーに置き換えてください。本番環境では、APIキーを直接コードに記述せず、必ず環境変数として管理してください。
+
+## セキュリティのベストプラクティス
+
+APIキーはあなたのアカウントへのアクセス権を持つ重要な認証情報です。以下のベストプラクティスに従って、APIキーを安全に管理してください。
+
+**環境変数として管理する**
+APIキーはコード内にハードコードせず、環境変数として管理してください。
+
+```bash
+# 環境変数を設定する
+export API_KEY=your_api_key_here
+
+# .env ファイルで管理する場合
+API_KEY=your_api_key_here
+```
+
+```python
+# Python で環境変数から読み込む
+import os
+
+api_key = os.environ.get("API_KEY")
+```
+
+```javascript
+// Node.js で環境変数から読み込む
+const apiKey = process.env.API_KEY;
+```
+
+**Gitにコミットしない**
+APIキーをソースコードに直接記述して、GitHubやGitLabなどのバージョン管理システムにプッシュしないようにしてください。`.env` ファイルを使用する場合は、必ず `.gitignore` に追加してください。
+
+```bash
+# .gitignore に追加する
+echo ".env" >> .gitignore
+```
+
+**定期的にキーをローテーションする**
+APIキーは定期的に更新することを推奨します。ダッシュボードの「APIキー」タブから新しいキーを生成し、古いキーを無効化できます。特にチームメンバーが変わった場合や、セキュリティ上の懸念がある場合はすぐにローテーションしてください。
+
+**用途ごとにキーを分ける**
+開発環境・ステージング環境・本番環境ごとに別々のAPIキーを使用してください。これにより、万が一キーが漏洩した場合でも影響範囲を最小限に抑えられます。
+
+## 認証エラー
+
+リクエストの認証に失敗した場合、以下のエラーレスポンスが返されます。エラーの原因と対処法を確認してください。
+
+| HTTPステータスコード | エラー名 | 原因 | 対処法 |
+|---|---|---|---|
+| `401 Unauthorized` | 未認証 | `Authorization` ヘッダーが存在しない、またはAPIキーの形式が正しくない | ヘッダーに `Authorization: Bearer YOUR_API_KEY` が正しく付与されているか確認してください |
+| `401 Unauthorized` | 無効なキー | APIキーが無効または失効している | ダッシュボードでAPIキーの状態を確認し、必要であれば新しいキーを生成してください |
+| `403 Forbidden` | アクセス拒否 | APIキーは有効だが、リクエストしたリソースへのアクセス権限がない | キーに付与されているスコープ（権限）を確認してください。必要なスコープが不足している場合はキーを再発行してください |
+
+認証エラーが発生した場合のレスポンス例は以下の通りです。
+
+```json
+{
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "APIキーが無効です。ダッシュボードで有効なキーを確認してください。",
+    "status": 401
+  }
+}
+```
+
+<Warning>
+  APIキーをクライアントサイドのJavaScriptコードや、公開されるモバイルアプリのバイナリに埋め込まないでください。クライアントサイドに露出したキーは第三者に盗用されるリスクがあります。APIキーを使用したリクエストは、必ずサーバーサイドから行ってください。
+</Warning>

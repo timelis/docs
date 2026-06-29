@@ -1,0 +1,167 @@
+---
+title: "クライアントSDK — 各言語の公式ライブラリ"
+sidebarTitle: "SDK"
+description: "Python、JavaScript/TypeScript、Rubyで利用できる公式SDKのインストール方法と基本的な使い方を紹介します。"
+---
+
+直接HTTPリクエストを実装する代わりに、各言語向けの公式SDKを使用することで、より少ないコードでAPIと連携できます。SDKは認証、エラーハンドリング、ページネーションといった共通処理を内包しており、アプリケーション固有のロジックの実装に集中できます。現在はPython、JavaScript/TypeScript、Rubyの3言語をサポートしています。
+
+<Tabs>
+  <Tab title="Python">
+    ## インストール
+
+    pipを使ってSDKをインストールします。
+
+    ```bash
+    pip install example-api
+    ```
+
+    ## 基本的な使い方
+
+    `Client` クラスをインスタンス化する際にAPIキーを渡します。これ以降のすべてのリクエストに自動的に認証ヘッダーが付与されます。
+
+    ```python Python
+    from example_api import Client
+
+    client = Client(api_key="your_api_key")
+
+    # リソース一覧を取得
+    resources = client.resources.list(page=1, per_page=20)
+    for resource in resources.data:
+        print(resource.name)
+
+    # リソースを作成
+    new_resource = client.resources.create(
+        name="新しいリソース",
+        description="説明文"
+    )
+    print(new_resource.id)
+    ```
+  </Tab>
+
+  <Tab title="JavaScript / TypeScript">
+    ## インストール
+
+    お使いのパッケージマネージャーでSDKをインストールします。
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install example-api
+    ```
+
+    ```bash yarn
+    yarn add example-api
+    ```
+
+    ```bash pnpm
+    pnpm add example-api
+    ```
+
+    </CodeGroup>
+
+    ## 基本的な使い方
+
+    `ExampleClient` を初期化する際にAPIキーを設定します。TypeScriptでは型定義が組み込まれているため、IDEによる補完や型チェックも利用できます。
+
+    ```typescript TypeScript
+    import { ExampleClient } from 'example-api';
+
+    const client = new ExampleClient({ apiKey: 'your_api_key' });
+
+    // リソース一覧を取得
+    const resources = await client.resources.list({ page: 1, perPage: 20 });
+    resources.data.forEach(r => console.log(r.name));
+
+    // リソースを作成
+    const newResource = await client.resources.create({
+      name: '新しいリソース',
+      description: '説明文'
+    });
+    console.log(newResource.id);
+    ```
+  </Tab>
+
+  <Tab title="Ruby">
+    ## インストール
+
+    gemを使ってSDKをインストールします。
+
+    ```bash
+    gem install example-api
+    ```
+
+    Bundlerを使用している場合は、`Gemfile` に以下を追加してから `bundle install` を実行してください。
+
+    ```ruby Gemfile
+    gem 'example-api'
+    ```
+
+    ## 基本的な使い方
+
+    `ExampleApi::Client` をインスタンス化してAPIキーを設定します。
+
+    ```ruby Ruby
+    require 'example_api'
+
+    client = ExampleApi::Client.new(api_key: 'your_api_key')
+
+    # リソース一覧を取得
+    resources = client.resources.list(page: 1, per_page: 20)
+    resources.data.each { |r| puts r.name }
+
+    # リソースを作成
+    new_resource = client.resources.create(
+      name: '新しいリソース',
+      description: '説明文'
+    )
+    puts new_resource.id
+    ```
+  </Tab>
+</Tabs>
+
+## エラーハンドリング
+
+SDKはAPIエラーを例外としてスローします。`try/except`（Python）または `try/catch`（JavaScript/TypeScript）でエラーをキャッチし、適切な処理を実装してください。
+
+<CodeGroup>
+
+```python Python
+from example_api import Client
+from example_api.exceptions import NotFoundError, RateLimitError, APIError
+
+client = Client(api_key="your_api_key")
+
+try:
+    resource = client.resources.get("res_abc123")
+except NotFoundError:
+    print("リソースが見つかりませんでした")
+except RateLimitError as e:
+    print(f"レート制限に達しました。{e.retry_after}秒後に再試行してください")
+except APIError as e:
+    print(f"APIエラーが発生しました: {e.status_code} - {e.message}")
+```
+
+```typescript TypeScript
+import { ExampleClient, NotFoundError, RateLimitError, APIError } from 'example-api';
+
+const client = new ExampleClient({ apiKey: 'your_api_key' });
+
+try {
+  const resource = await client.resources.get('res_abc123');
+} catch (err) {
+  if (err instanceof NotFoundError) {
+    console.error('リソースが見つかりませんでした');
+  } else if (err instanceof RateLimitError) {
+    console.error(`レート制限に達しました。${err.retryAfter}秒後に再試行してください`);
+  } else if (err instanceof APIError) {
+    console.error(`APIエラーが発生しました: ${err.statusCode} - ${err.message}`);
+  }
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  SDKのメジャーバージョンはAPIのメジャーバージョンに対応しています。たとえばAPIバージョン `v1` に対しては SDK `1.x` を使用してください。マイナーバージョンのアップデートは後方互換性を維持していますが、メジャーバージョンアップ時には[移行ガイド](https://docs.example.com/migrations)を参照して変更内容を確認することを推奨します。
+</Tip>

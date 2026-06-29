@@ -1,0 +1,59 @@
+---
+title: "API リファレンス概要 — エンドポイント一覧"
+sidebarTitle: "概要"
+description: "REST APIの全エンドポイント一覧、ベースURL、共通パラメータ、レスポンス形式をまとめたリファレンスです。"
+---
+
+このリファレンスでは、REST API が提供するすべてのエンドポイントの仕様をまとめています。各エンドポイントへのリクエスト方法、共通のリクエストヘッダー、クエリパラメータ、およびレスポンス形式を確認することで、スムーズなインテグレーションを実現できます。すべてのリクエストは HTTPS 経由で送信し、レスポンスは JSON 形式で返されます。
+
+## ベースURL
+
+すべての API リクエストは、以下のベース URL に対して行います。
+
+```
+https://api.example.com/v1
+```
+
+## エンドポイント一覧
+
+利用可能なエンドポイントのグループを以下に示します。各カードをクリックすると、詳細なリファレンスページに移動します。
+
+<CardGroup cols={2}>
+  <Card title="リソース" icon="database" href="/api-reference/endpoints/resources">
+    リソースの一覧取得・作成・詳細取得・更新・削除を行う CRUD エンドポイントです。
+  </Card>
+  <Card title="検索" icon="magnifying-glass" href="/api-reference/endpoints/search">
+    キーワードを使ってリソースを横断的に全文検索するエンドポイントです。
+  </Card>
+  <Card title="イベント" icon="clock-rotate-left" href="/api-reference/endpoints/events">
+    API 操作ログやアクティビティイベントを取得するエンドポイントです。
+  </Card>
+  <Card title="ユーザー" icon="user" href="/api-reference/endpoints/users">
+    現在認証中の API ユーザー情報を取得するエンドポイントです。
+  </Card>
+</CardGroup>
+
+## 共通リクエストヘッダー
+
+すべての API リクエストで使用できる共通ヘッダーを以下に示します。
+
+| ヘッダー名 | 必須 | 説明 |
+|---|---|---|
+| `Authorization` | 必須 | `Bearer {YOUR_API_KEY}` 形式で API キーを指定します。 |
+| `Content-Type` | 推奨 | リクエストボディを送信する場合は `application/json` を指定します。 |
+| `Accept` | 任意 | `application/json` を指定します。省略した場合も JSON が返されます。 |
+
+## 共通クエリパラメータ
+
+一覧取得系のエンドポイントでは、以下の共通クエリパラメータを使用できます。
+
+| パラメータ名 | 型 | 説明 |
+|---|---|---|
+| `page` | integer | 取得するページ番号を指定します。デフォルトは `1` です。 |
+| `per_page` | integer | 1 ページあたりの取得件数を指定します。デフォルトは `20`、最大は `100` です。 |
+| `sort` | string | ソートの基準とするフィールド名を指定します。使用可能な値はエンドポイントごとに異なります。 |
+| `order` | string | ソート順を `asc`（昇順）または `desc`（降順）で指定します。デフォルトは `desc` です。 |
+
+<Tip>
+  API キーの取得方法や認証の詳細については、[認証ガイド](/authentication)を参照してください。
+</Tip>
